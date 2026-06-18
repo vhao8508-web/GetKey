@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎁 NOWVIPOK - KEY SYSTEM</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#06060e;--card:#0f0f1f;--border:#00ff8844;--primary:#ff6600;--accent:#00ff88;--text:#aaaacc;--dark:#0a0a16}
+        @keyframes glow{0%{box-shadow:0 0 10px #00ff88}50%{box-shadow:0 0 30px #00ff88,0 0 60px #00ff8844}100%{box-shadow:0 0 10px #00ff88}}
+        @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+        @keyframes gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+        body{background:var(--bg);display:flex;justify-content:center;align-items:center;min-height:100vh;font-family:'Segoe UI',system-ui,sans-serif;padding:16px}
+        .container{background:linear-gradient(145deg,#0f0f1f,#18182e);border-radius:32px;padding:28px 24px;max-width:480px;width:100%;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,255,136,0.04);position:relative;overflow:hidden}
+        .container::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 0%,#00ff8808,transparent 70%);pointer-events:none}
+        .header{text-align:center;margin-bottom:20px;position:relative;z-index:1}
+        .header .icon{font-size:42px;display:block;animation:float 3s ease-in-out infinite}
+        .header h1{color:var(--primary);font-size:28px;font-weight:900;background:linear-gradient(135deg,#ff6600,#ffaa00,#ff6600);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradient 4s ease infinite}
+        .header p{color:var(--text);font-size:13px;margin-top:2px}
+        .badge{display:inline-block;background:#00ff8822;border:1px solid var(--border);border-radius:40px;padding:2px 14px;font-size:9px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+        .key-box{background:var(--dark);border-radius:16px;padding:20px;border:1px solid #1a1a3a;text-align:center;margin-bottom:12px;position:relative;z-index:1;transition:0.3s}
+        .key-box.has-key{animation:glow 2s infinite;border-color:var(--accent)}
+        .key-box .label{color:#555577;font-size:10px;text-transform:uppercase;letter-spacing:2px}
+        .key-box .key{color:var(--accent);font-size:36px;font-weight:700;letter-spacing:6px;margin:6px 0;min-height:52px;font-family:'Courier New',monospace;word-break:break-all}
+        .key-box .key.empty{color:#555588;font-size:20px;letter-spacing:2px}
+        .key-box .status{font-size:12px;color:#555588;min-height:20px}
+        .key-box .status.success{color:var(--accent)}
+        .key-box .status.error{color:#ff4444}
+        .key-box .countdown{font-size:13px;color:#ffaa00;font-weight:600;margin-top:4px;font-family:monospace}
+        .btn{width:100%;padding:14px;border-radius:16px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:0.2s;position:relative;z-index:1;overflow:hidden}
+        .btn-get{background:linear-gradient(135deg,var(--primary),#cc5500);color:#fff}
+        .btn-get:hover{transform:scale(0.98);box-shadow:0 4px 30px #ff660044}
+        .btn-get:disabled{opacity:0.5;cursor:not-allowed}
+        .btn-get .shimmer{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);background-size:200% 100%;animation:shimmer 3s infinite}
+        .btn-copy{background:#1a1a3a;color:var(--accent);border:1px solid var(--border);margin-top:8px}
+        .btn-copy:hover{background:#00ff8822}
+        .btn-discord{background:#5865F2;color:#fff;margin-top:8px}
+        .btn-discord:hover{transform:scale(0.98);box-shadow:0 4px 30px #5865F244}
+        .btn-discord .icon{font-size:18px;margin-right:8px}
+        .footer{text-align:center;margin-top:14px;font-size:10px;color:#444466;position:relative;z-index:1}
+        .footer span{color:var(--primary)}
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 24px;color:var(--accent);font-size:14px;z-index:999;opacity:0;transition:0.4s;pointer-events:none}
+        .toast.show{opacity:1}
+        .toast.error{border-color:#ff4444;color:#ff4444}
+        .drawer{position:fixed;top:0;right:-340px;width:320px;height:100%;background:#0f0f1f;border-left:1px solid #333366;padding:24px 20px;transition:0.35s cubic-bezier(0.4,0,0.2,1);z-index:100;overflow-y:auto;box-shadow:-10px 0 60px rgba(0,0,0,0.8)}
+        .drawer.open{right:0}
+        .drawer .d-title{color:#8888aa;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;border-bottom:1px solid #1a1a3a;padding-bottom:12px}
+        .drawer .d-item{display:flex;align-items:center;gap:12px;color:#ccccee;font-size:14px;padding:12px 10px;border-radius:12px;cursor:pointer;transition:0.15s;border:1px solid transparent}
+        .drawer .d-item:hover{background:#1a1a3a;border-color:#333366}
+        .drawer .d-item .icon{font-size:20px}
+        .drawer .d-item .arrow{color:#555588;font-size:14px;margin-left:auto}
+        .drawer .admin-panel{margin-top:12px;padding-top:12px;border-top:1px solid #1a1a3a}
+        .drawer .admin-panel .a-title{color:#8888aa;font-size:10px;letter-spacing:2px;text-transform:uppercase;text-align:center;margin-bottom:10px}
+        .drawer .admin-panel .row{display:flex;gap:8px;margin-bottom:8px}
+        .drawer .admin-panel .row input{flex:1;padding:8px 12px;border-radius:10px;border:1px solid #333366;background:var(--dark);color:#fff;font-size:12px;outline:none}
+        .drawer .admin-panel .row input:focus{border-color:var(--accent)}
+        .drawer .admin-panel .row .btn-sm{padding:8px 14px;border-radius:10px;border:none;font-weight:600;font-size:11px;cursor:pointer;transition:0.2s}
+        .drawer .admin-panel .row .btn-sm.add{background:#00ff8833;color:var(--accent);border:1px solid var(--border)}
+        .drawer .admin-panel .row .btn-sm.add:hover{background:#00ff8844}
+        .drawer .admin-panel .row .btn-sm.del{background:#ff444433;color:#ff4444;border:1px solid #ff444444}
+        .drawer .admin-panel .row .btn-sm.del:hover{background:#ff444444}
+        .drawer .admin-panel .key-list{max-height:200px;overflow-y:auto;color:#8888aa;font-size:10px;padding:4px 0}
+        .drawer .admin-panel .key-list::-webkit-scrollbar{width:3px}
+        .drawer .admin-panel .key-list::-webkit-scrollbar-track{background:#0a0a16}
+        .drawer .admin-panel .key-list::-webkit-scrollbar-thumb{background:#333366;border-radius:4px}
+        .drawer .admin-panel .key-list .item{display:flex;justify-content:space-between;padding:3px 6px;border-radius:6px;background:var(--dark);margin-bottom:2px;align-items:center}
+        .drawer .admin-panel .key-list .item .k{color:#ccccee;font-family:monospace;font-size:11px}
+        .drawer .admin-panel .key-list .item .t{color:#555588;font-size:9px}
+        .drawer .admin-panel .key-list .item .del{color:#ff4444;cursor:pointer;font-size:11px;padding:0 4px}
+        .drawer .admin-panel .key-list .item .del:hover{color:#ff6666}
+        .drawer .admin-panel .hint{color:#555577;font-size:9px;text-align:center;margin-top:6px}
+        .drawer .admin-panel .hint span{color:var(--accent)}
+        .drawer .admin-login-row{display:flex;gap:8px;margin-top:8px}
+        .drawer .admin-login-row input{flex:1;padding:8px 12px;border-radius:10px;border:1px solid #333366;background:var(--dark);color:#fff;font-size:12px;outline:none}
+        .drawer .admin-login-row input:focus{border-color:var(--accent)}
+        .drawer .admin-login-row .btn-login{background:#00ff8833;color:var(--accent);border:1px solid var(--border);padding:8px 14px;border-radius:10px;border:none;font-weight:600;font-size:11px;cursor:pointer}
+        .drawer .admin-login-row .btn-login:hover{background:#00ff8844}
+        .hamburger{position:fixed;top:16px;right:16px;background:#1a1a3a;border:1px solid #333366;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;z-index:50;transition:0.2s}
+        .hamburger:hover{background:#222255}
+        .hamburger span{display:block;width:24px;height:2px;background:#aaaacc;border-radius:4px;transition:0.3s}
+        .hamburger.active span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+        .hamburger.active span:nth-child(2){opacity:0}
+        .hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+        .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:90;display:none}
+        .overlay.show{display:block}
+        .key-count{text-align:center;font-size:11px;color:#555577;margin-top:6px;position:relative;z-index:1}
+        .key-count span{color:var(--accent)}
+        @media(max-width:480px){.container{padding:16px}.key-box .key{font-size:28px;letter-spacing:4px}.header h1{font-size:22px}.drawer{width:280px;right:-300px}}
+    </style>
+</head>
+<body>
+
+<!-- HAMBURGER -->
+<div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay"></div>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+    <div class="d-title">📁 MENU</div>
+    <div class="d-item" id="drawerAdminLogin">
+        <span class="icon">🔑</span>
+        <span class="label">Admin Login</span>
+        <span class="arrow">→</span>
+    </div>
+    <div class="d-item" id="drawerLogout" style="display:none;">
+        <span class="icon">🚪</span>
+        <span class="label">Đăng xuất</span>
+        <span class="arrow">→</span>
+    </div>
+    <div class="admin-panel" id="adminPanel">
+        <div class="a-title">⚙️ QUẢN LÝ KEY</div>
+        <div class="row">
+            <input type="text" id="adminKeyInput" placeholder="Nhập key mới..." />
+            <button class="btn-sm add" id="adminAddKey">➕ Thêm</button>
+        </div>
+        <div class="row">
+            <input type="text" id="adminDelInput" placeholder="Nhập key cần xóa..." />
+            <button class="btn-sm del" id="adminDelKey">🗑️ Xóa</button>
+        </div>
+        <div class="key-list" id="keyList"></div>
+        <div class="hint">🔑 Admin key: <span>DEPZAIOK</span> · Tổng: <span id="keyCount">0</span></div>
+        <div class="admin-login-row">
+            <input type="text" id="adminLoginInput" placeholder="Nhập key admin..." />
+            <button class="btn-login" id="adminLoginBtn">Đăng nhập</button>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTAINER -->
+<div class="container" id="mainContainer">
+    <div class="header">
+        <span class="icon">🎁</span>
+        <div class="badge">⚡ ULTRA PRO</div>
+        <h1>LẤY KEY</h1>
+        <p>Nhấn nút bên dưới để lấy key <span style="color:var(--accent);font-weight:700;">NOWVIPOK</span></p>
+    </div>
+
+    <div class="key-box" id="keyBox">
+        <div class="label">🔑 KEY CỦA BẠN</div>
+        <div class="key empty" id="keyDisplay">---</div>
+        <div class="status" id="statusDisplay">⏳ Chưa lấy key</div>
+        <div class="countdown" id="countdownDisplay"></div>
+    </div>
+
+    <button class="btn btn-get" id="getKeyBtn">
+        <span class="shimmer"></span>
+        🎯 LẤY KEY NGAY
+    </button>
+    <button class="btn btn-copy" id="copyBtn" style="display:none;">📋 SAO CHÉP KEY</button>
+    <button class="btn btn-discord" id="discordBtn">
+        <span class="icon">💬</span> THAM GIA DISCORD
+    </button>
+
+    <div class="key-count">🎯 Còn <span id="remainingKeys">0</span> key trống</div>
+
+    <div class="footer">Liên hệ admin: <span>Nowprx</span> · Tiktok: nowprx</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+    // ===== CẤU HÌNH =====
+    const ADMIN_KEY = 'DEPZAIOK';
+    const DISCORD_LINK = 'https://discord.gg/SyTx3hZYN';
+    const STORAGE_KEY = 'nowvipok_keys';
+    const USED_IPS_KEY = 'nowvipok_used_ips';
+    const SESSION_KEY = 'nowvipok_session';
+
+    // ===== 500 KEY NGẪU NHIÊN =====
+    function generateKeys(count) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const keys = [];
+        const used = new Set();
+        let attempts = 0;
+        while (keys.length < count && attempts < 10000) {
+            attempts++;
+            let key = '';
+            for (let i = 0; i < 8; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            if (!used.has(key)) {
+                used.add(key);
+                keys.push(key);
+            }
+        }
+        return keys;
+    }
+
+    // ===== LƯU TRỮ =====
+    let keys = [];
+    let usedIPs = {};
+    let isAdmin = false;
+    let countdownInterval = null;
+
+    function loadData() {
+        try {
+            const savedKeys = localStorage.getItem(STORAGE_KEY);
+            if (savedKeys) {
+                keys = JSON.parse(savedKeys);
+            } else {
+                keys = generateKeys(500);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
+            }
+        } catch(e) {
+            keys = generateKeys(500);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
+        }
+
+        try {
+            const savedUsed = localStorage.getItem(USED_IPS_KEY);
+            if (savedUsed) {
+                usedIPs = JSON.parse(savedUsed);
+                const now = Date.now();
+                let changed = false;
+                for (const ip in usedIPs) {
+                    if (now - usedIPs[ip].timestamp > 24 * 60 * 60 * 1000) {
+                        delete usedIPs[ip];
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    localStorage.setItem(USED_IPS_KEY, JSON.stringify(usedIPs));
+                }
+            }
+        } catch(e) {
+            usedIPs = {};
+        }
+    }
+
+    function saveKeys() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(keys));
+    }
+
+    function saveUsedIPs() {
+        localStorage.setItem(USED_IPS_KEY, JSON.stringify(usedIPs));
+    }
+
+    // ===== DOM =====
+    const toast = document.getElementById('toast');
+    const keyDisplay = document.getElementById('keyDisplay');
+    const statusDisplay = document.getElementById('statusDisplay');
+    const countdownDisplay = document.getElementById('countdownDisplay');
+    const getBtn = document.getElementById('getKeyBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const discordBtn = document.getElementById('discordBtn');
+    const hamburger = document.getElementById('hamburger');
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    const adminPanel = document.getElementById('adminPanel');
+    const adminKeyInput = document.getElementById('adminKeyInput');
+    const adminAddKey = document.getElementById('adminAddKey');
+    const adminDelInput = document.getElementById('adminDelInput');
+    const adminDelKey = document.getElementById('adminDelKey');
+    const keyList = document.getElementById('keyList');
+    const keyCount = document.getElementById('keyCount');
+    const remainingKeys = document.getElementById('remainingKeys');
+    const drawerAdminLogin = document.getElementById('drawerAdminLogin');
+    const drawerLogout = document.getElementById('drawerLogout');
+    const adminLoginInput = document.getElementById('adminLoginInput');
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    const keyBox = document.getElementById('keyBox');
+
+    // ===== TOAST =====
+    function showToast(msg, isError) {
+        toast.textContent = msg;
+        toast.className = 'toast show' + (isError ? ' error' : '');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.className = 'toast', 3000);
+    }
+
+    // ===== GET IP =====
+    function getClientIP() {
+        let ip = localStorage.getItem('nowvipok_ip');
+        if (!ip) {
+            ip = 'ip_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+            localStorage.setItem('nowvipok_ip', ip);
+        }
+        return ip;
+    }
+
+    // ===== COUNTDOWN =====
+    function updateCountdown(timestamp) {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+
+        function tick() {
+            const now = Date.now();
+            const remaining = timestamp + 24 * 60 * 60 * 1000 - now;
+            if (remaining <= 0) {
+                countdownDisplay.textContent = '⏳ Key đã hết hạn, lấy key mới!';
+                countdownDisplay.style.color = '#ff4444';
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                }
+                const ip = getClientIP();
+                if (usedIPs[ip]) {
+                    delete usedIPs[ip];
+                    saveUsedIPs();
+                    keyDisplay.textContent = '---';
+                    keyDisplay.className = 'key empty';
+                    statusDisplay.textContent = '⏳ Key đã hết hạn, lấy key mới!';
+                    statusDisplay.className = 'status error';
+                    copyBtn.style.display = 'none';
+                    keyBox.classList.remove('has-key');
+                    updateRemainingKeys();
+                    if (isAdmin) renderKeyList();
+                }
+                return;
+            }
+            const hours = Math.floor(remaining / (60 * 60 * 1000));
+            const mins = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+            const secs = Math.floor((remaining % (60 * 1000)) / 1000);
+            countdownDisplay.textContent = `⏳ Còn ${hours}h ${mins}m ${secs}s`;
+            countdownDisplay.style.color = '#ffaa00';
+        }
+
+        tick();
+        countdownInterval = setInterval(tick, 1000);
+    }
+
+    // ===== LẤY KEY =====
+    function getKey() {
+        const ip = getClientIP();
+
+        if (usedIPs[ip]) {
+            const used = usedIPs[ip];
+            if (Date.now() - used.timestamp < 24 * 60 * 60 * 1000) {
+                keyDisplay.textContent = used.key;
+                keyDisplay.className = 'key';
+                statusDisplay.textContent = '✅ Key đã lấy (còn hiệu lực)';
+                statusDisplay.className = 'status success';
+                copyBtn.style.display = 'block';
+                keyBox.classList.add('has-key');
+                updateCountdown(used.timestamp);
+                showToast('ℹ️ Bạn đã lấy key trước đó');
+                return;
+            } else {
+                delete usedIPs[ip];
+                saveUsedIPs();
+            }
+        }
+
+        const usedKeys = Object.values(usedIPs).map(u => u.key);
+        const available = keys.filter(k => !usedKeys.includes(k));
+
+        if (available.length === 0) {
+            statusDisplay.textContent = '❌ Hết key! Liên hệ admin.';
+            statusDisplay.className = 'status error';
+            keyDisplay.textContent = '---';
+            keyDisplay.className = 'key empty';
+            copyBtn.style.display = 'none';
+            keyBox.classList.remove('has-key');
+            showToast('❌ Hết key! Liên hệ admin.', true);
+            return;
+        }
+
+        const selectedKey = available[0];
+        const timestamp = Date.now();
+        usedIPs[ip] = {
+            key: selectedKey,
+            timestamp: timestamp
+        };
+        saveUsedIPs();
+
+        keyDisplay.textContent = selectedKey;
+        keyDisplay.className = 'key';
+        statusDisplay.textContent = '✅ Lấy key thành công! (24h)';
+        statusDisplay.className = 'status success';
+        copyBtn.style.display = 'block';
+        keyBox.classList.add('has-key');
+        updateCountdown(timestamp);
+        updateRemainingKeys();
+        showToast('🎁 Key đã được cấp!');
+        if (isAdmin) renderKeyList();
+    }
+
+    // ===== SAO CHÉP KEY =====
+    function copyKey() {
+        const key = keyDisplay.textContent;
+        if (key && key !== '---') {
+            navigator.clipboard.writeText(key).then(() => {
+                showToast('📋 Đã sao chép key!');
+            }).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = key;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast('📋 Đã sao chép key!');
+            });
+        }
+    }
+
+    // ===== DISCORD =====
+    function openDiscord() {
+        window.open(DISCORD_LINK, '_blank');
+        showToast('💬 Đang mở Discord...');
+    }
+
+    // ===== UPDATE REMAINING KEYS =====
+    function updateRemainingKeys() {
+        const usedKeys = Object.values(usedIPs).map(u => u.key);
+        const available = keys.filter(k => !usedKeys.includes(k));
+        remainingKeys.textContent = available.length;
+    }
+
+    // ===== ADMIN - RENDER KEY LIST =====
+    function renderKeyList() {
+        if (!isAdmin) return;
+        const usedKeys = Object.values(usedIPs).map(u => u.key);
+        let html = '';
+        keys.forEach(k => {
+            const isUsed = usedKeys.includes(k);
+            let status = '⚪ Trống';
+            if (isUsed) {
+                const entry = Object.values(usedIPs).find(u => u.key === k);
+                if (entry) {
+                    const remaining = entry.timestamp + 24 * 60 * 60 * 1000 - Date.now();
+                    if (remaining > 0) {
+                        const hours = Math.floor(remaining / (60 * 60 * 1000));
+                        const mins = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
+                        status = `✅ ${hours}h${mins}m`;
+                    } else {
+                        status = '⏳ Hết hạn';
+                    }
+                }
+            }
+            html += `<div class="item">
+                <span class="k">${k}</span>
+                <span class="t">${status}</span>
+                <span class="del" data-key="${k}">✖</span>
+            </div>`;
+        });
+        keyList.innerHTML = html || '<div style="color:#555588;font-size:11px;text-align:center;">Chưa có key</div>';
+        keyCount.textContent = keys.length;
+        updateRemainingKeys();
+
+        document.querySelectorAll('.del').forEach(el => {
+            el.addEventListener('click', function() {
+                const k = this.dataset.key;
+                const idx = keys.indexOf(k);
+                if (idx > -1) {
+                    keys.splice(idx, 1);
+                    saveKeys();
+                    for (const ip in usedIPs) {
+                        if (usedIPs[ip].key === k) {
+                            delete usedIPs[ip];
+                        }
+                    }
+                    saveUsedIPs();
+                    renderKeyList();
+                    updateRemainingKeys();
+                    if (keyDisplay.textContent === k) {
+                        keyDisplay.textContent = '---';
+                        keyDisplay.className = 'key empty';
+                        statusDisplay.textContent = '⏳ Key đã bị xóa';
+                        statusDisplay.className = 'status error';
+                        copyBtn.style.display = 'none';
+                        keyBox.classList.remove('has-key');
+                        if (countdownInterval) {
+                            clearInterval(countdownInterval);
+                            countdownInterval = null;
+                        }
+                        countdownDisplay.textContent = '';
+                    }
+                    showToast('🗑️ Đã xóa key: ' + k);
+                }
+            });
+        });
+    }
+
+    // ===== ADMIN - THÊM KEY =====
+    function addKey() {
+        if (!isAdmin) { showToast('⛔ Vui lòng đăng nhập admin!', true); return; }
+        const newKey = adminKeyInput.value.trim().toUpperCase();
+        if (!newKey) {
+            showToast('⚠️ Nhập key cần thêm!', true);
+            return;
+        }
+        if (keys.includes(newKey)) {
+            showToast('⚠️ Key đã tồn tại!', true);
+            adminKeyInput.value = '';
+            return;
+        }
+        keys.push(newKey);
+        saveKeys();
+        renderKeyList();
+        updateRemainingKeys();
+        adminKeyInput.value = '';
+        showToast('✅ Đã thêm key: ' + newKey);
+    }
+
+    // ===== ADMIN - XÓA KEY =====
+    function deleteKey() {
+        if (!isAdmin) { showToast('⛔ Vui lòng đăng nhập admin!', true); return; }
+        const delKey = adminDelInput.value.trim().toUpperCase();
+        if (!delKey) {
+            showToast('⚠️ Nhập key cần xóa!', true);
+            return;
+        }
+        const idx = keys.indexOf(delKey);
+        if (idx === -1) {
+            showToast('❌ Không tìm thấy key: ' + delKey, true);
+            adminDelInput.value = '';
+            return;
+        }
+        keys.splice(idx, 1);
+        saveKeys();
+        for (const ip in usedIPs) {
+            if (usedIPs[ip].key === delKey) {
+                delete usedIPs[ip];
+            }
+        }
+        saveUsedIPs();
+        renderKeyList();
+        updateRemainingKeys();
+        if (keyDisplay.textContent === delKey) {
+            keyDisplay.textContent = '---';
+            keyDisplay.className = 'key empty';
+            statusDisplay.textContent = '⏳ Key đã bị xóa';
+            statusDisplay.className = 'status error';
+            copyBtn.style.display = 'none';
+            keyBox.classList.remove('has-key');
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            countdownDisplay.textContent = '';
+        }
+        adminDelInput.value = '';
+        showToast('🗑️ Đã xóa key: ' + delKey);
+    }
+
+    // ===== ADMIN LOGIN =====
+    function adminLogin() {
+        const input = adminLoginInput.value.trim().toUpperCase();
+        if (input === ADMIN_KEY) {
+            isAdmin = true;
+            adminPanel.style.display = 'block';
+            drawerAdminLogin.style.display = 'none';
+            drawerLogout.style.display = 'flex';
+            renderKeyList();
+            updateRemainingKeys();
+            showToast('✅ Đăng nhập Admin thành công!');
+            localStorage.setItem(SESSION_KEY, 'true');
+            adminLoginInput.value = '';
+        } else {
+            showToast('❌ Key admin không hợp lệ!', true);
+            adminLoginInput.value = '';
+            adminLoginInput.focus();
+        }
+    }
+
+    // ===== LOGOUT =====
+    function logout() {
+        isAdmin = false;
+        adminPanel.style.display = 'none';
+        drawerAdminLogin.style.display = 'flex';
+        drawerLogout.style.display = 'none';
+        localStorage.removeItem(SESSION_KEY);
+        showToast('🚪 Đã đăng xuất');
+        hamburger.classList.remove('active');
+        drawer.classList.remove('open');
+        overlay.classList.remove('show');
+    }
+
+    // ===== HAMBURGER =====
+    function toggleDrawer() {
+        hamburger.classList.toggle('active');
+        drawer.classList.toggle('open');
+        overlay.classList.toggle('show');
+    }
+
+    function closeDrawer() {
+        hamburger.classList.remove('active');
+        drawer.classList.remove('open');
+        overlay.classList.remove('show');
+    }
+
+    // ===== KHỞI TẠO =====
+    function init() {
+        loadData();
+
+        const session = localStorage.getItem(SESSION_KEY);
+        if (session === 'true') {
+            isAdmin = true;
+            adminPanel.style.display = 'block';
+            drawerAdminLogin.style.display = 'none';
+            drawerLogout.style.display = 'flex';
+            renderKeyList();
+        } else {
+            adminPanel.style.display = 'none';
+            drawerAdminLogin.style.display = 'flex';
+            drawerLogout.style.display = 'none';
+        }
+
+        const ip = getClientIP();
+        if (usedIPs[ip]) {
+            const used = usedIPs[ip];
+            if (Date.now() - used.timestamp < 24 * 60 * 60 * 1000) {
+                keyDisplay.textContent = used.key;
+                keyDisplay.className = 'key';
+                statusDisplay.textContent = '✅ Key đã lấy (còn hiệu lực)';
+                statusDisplay.className = 'status success';
+                copyBtn.style.display = 'block';
+                keyBox.classList.add('has-key');
+                updateCountdown(used.timestamp);
+            }
+        }
+
+        updateRemainingKeys();
+    }
+
+    // ===== EVENTS =====
+    hamburger.addEventListener('click', toggleDrawer);
+    overlay.addEventListener('click', closeDrawer);
+    discordBtn.addEventListener('click', openDiscord);
+
+    getBtn.addEventListener('click', getKey);
+    copyBtn.addEventListener('click', copyKey);
+    adminAddKey.addEventListener('click', addKey);
+    adminDelKey.addEventListener('click', deleteKey);
+    adminLoginBtn.addEventListener('click', adminLogin);
+    adminLoginInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') adminLogin();
+    });
+    adminKeyInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') addKey();
+    });
+    adminDelInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') deleteKey();
+    });
+
+    drawerAdminLogin.addEventListener('click', function() {
+        if (!isAdmin) {
+            adminLoginInput.focus();
+            showToast('🔑 Nhập key admin để đăng nhập', false);
+        }
+    });
+
+    drawerLogout.addEventListener('click', logout);
+
+    init();
+})();
+</script>
+</body>
+</html>
